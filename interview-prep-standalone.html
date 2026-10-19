@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { color-scheme: light; }
+html, body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Interview Prep Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a working desk. A tab strip switches between four panels; each panel holds editable cue-card fields, with a live read-aloud gauge on the pitch tab. */
+:root {
+  --bg: #EDF1F4;
+  --surface: #FFFFFF;
+  --surface-2: #F5F8FA;
+  --ink: #13202B;
+  --muted: #55667A;
+  --line: #D3DCE4;
+  --accent: #0B7A8C;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEFF2;
+  --good: #1E7A4C;
+  --good-soft: #DDF1E5;
+  --warn: #96580A;
+  --warn-soft: #FAEBD0;
+  --bad: #B3261E;
+  --bad-soft: #FBE3E1;
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1820;
+    --surface: #15232D;
+    --surface-2: #1B2C38;
+    --ink: #E7EEF3;
+    --muted: #9CB0C0;
+    --line: #2B3E4B;
+    --accent: #4CC2D3;
+    --accent-ink: #06232A;
+    --accent-soft: #123740;
+    --good: #6AD59B;
+    --good-soft: #143323;
+    --warn: #F0B35A;
+    --warn-soft: #3A2C12;
+    --bad: #FF8F86;
+    --bad-soft: #3D1A18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1820;
+  --surface: #15232D;
+  --surface-2: #1B2C38;
+  --ink: #E7EEF3;
+  --muted: #9CB0C0;
+  --line: #2B3E4B;
+  --accent: #4CC2D3;
+  --accent-ink: #06232A;
+  --accent-soft: #123740;
+  --good: #6AD59B;
+  --good-soft: #143323;
+  --warn: #F0B35A;
+  --warn-soft: #3A2C12;
+  --bad: #FF8F86;
+  --bad-soft: #3D1A18;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 940px; margin: 0 auto; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 5vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+.lede { color: var(--muted); margin: 0; max-width: 65ch; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; justify-content: space-between; }
+.top > div { flex: 1 1 320px; min-width: 0; }
+.theme-btn { flex: none; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  margin-block: 22px 20px;
+}
+.tab {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab-meta { font-family: var(--font-mono); font-weight: 400; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 640px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Shared parts */
+.panel-lede { color: var(--muted); margin: 0 0 16px; max-width: 65ch; }
+.panel-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.panel-head .panel-lede { margin: 0; flex: 1 1 320px; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+.btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+.btn.danger[data-armed] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.seg, .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg .btn[aria-pressed="true"], .filters .btn[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.field .count { margin-left: auto; letter-spacing: 0.02em; text-transform: none; }
+.chip {
+  width: 22px; height: 22px; display: inline-grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); border-radius: 6px;
+  font-weight: 600; letter-spacing: 0;
+}
+textarea, .input {
+  width: 100%;
+  font: inherit;
+  line-height: 1.55;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+textarea { resize: vertical; min-height: 5.5em; max-height: 70vh; field-sizing: content; }
+textarea::placeholder, .input::placeholder { color: var(--muted); opacity: 0.85; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 14px; }
+.hint { color: var(--muted); font-size: 13px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
+.text {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; line-height: 1.55;
+}
+.text.empty { color: var(--muted); font-style: italic; }
+.title-text { flex: 1 1 220px; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0; }
+.lock-hint { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--line); }
+textarea[readonly], .title-input[readonly] { cursor: default; }
+.reset { margin-left: auto; padding: 2px 8px; font-size: 11.5px; letter-spacing: 0; text-transform: none; font-family: var(--font-body); }
+.count + .reset { margin-left: 8px; }
+.fields.head { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 700px) { .fields.head { grid-template-columns: minmax(0, 1fr); } }
+.more { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.more > summary {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--accent);
+}
+.more > summary::before {
+  content: ''; width: 7px; height: 7px; flex: none;
+  border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+.more[open] > summary::before { transform: rotate(45deg); }
+
+/* Pitch */
+.pitch-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .pitch-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 821px) { .preview { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); } }
+.preview { display: flex; flex-direction: column; gap: 14px; }
+.preview h2, .section-title { font-family: var(--font-display); font-size: 18px; margin: 0; }
+.gauge { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.gauge-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.gauge.ok .gauge-fill { background: var(--good); }
+.gauge.over .gauge-fill { background: var(--warn); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.stats dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.stats dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 24px; font-variant-numeric: tabular-nums; }
+.gauge-msg { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 1.5em; }
+.script {
+  white-space: pre-wrap; font-size: 16px; line-height: 1.7;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; max-height: 280px; overflow: auto; overflow-wrap: anywhere;
+}
+.script.empty { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.timer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.timer .label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); flex: 1 1 100%; }
+.readout { font-family: var(--font-mono); font-size: 26px; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.readout.over { color: var(--warn); }
+
+/* Project cards */
+.card-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.title-input {
+  flex: 1 1 220px; min-width: 0;
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  background: transparent; color: var(--ink);
+  border: 0; border-bottom: 1px dashed var(--line); padding: 4px 0;
+}
+.title-input::placeholder { color: var(--muted); opacity: 0.8; }
+.head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty-state { text-align: center; color: var(--muted); padding: 28px 16px; border: 1px dashed var(--line); border-radius: 12px; }
+
+/* Behavioral */
+.progress { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin: 0; }
+.q { padding: 0; }
+.q > summary {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  padding: 14px 16px; cursor: pointer; list-style: none;
+}
+.q > summary::-webkit-details-marker, .more > summary::-webkit-details-marker { display: none; }
+.q > summary::before {
+  content: ''; width: 7px; height: 7px; flex: none;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+.q[open] > summary::before { transform: rotate(45deg); }
+.q-text { flex: 1 1 260px; font-weight: 600; min-width: 0; }
+.tag {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 9ch; text-align: right; }
+.status.done { color: var(--good); }
+.q .q-body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.q-foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.add-q { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.add-q .grow { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.add-q .small { flex: 0 1 160px; display: flex; flex-direction: column; gap: 6px; }
+.add-q label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.foot { margin: 28px 0 0; color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Interview Prep Playbook</h1>
+      <p class="lede">Your pitch, projects and stories in one place, written once and rehearsed until they sound natural.</p>
+    </div>
+    <span class="actions">
+      <button class="btn theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark mode"></button>
+    </span>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+  <p class="lock-hint">This page is read-only. To change any text, send it in the chat and Claude will update the page.</p>
+  <main id="panel" role="tabpanel"></main>
+  <p class="foot">Your Rehearsed marks and theme choice save in this browser only.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'interview-prep-playbook-v1';
+  var PACE = 140; /* words per minute when speaking */
+
+  var TABS = [
+    { id: 'pitch', name: 'Elevator Pitch' },
+    { id: 'personal', name: 'Personal Projects' },
+    { id: 'behavioral', name: 'Behavioral Questions' },
+    { id: 'work', name: 'Work Projects' }
+  ];
+  var THEMES = ['Teamwork', 'Leadership', 'Conflict', 'Failure', 'Ambiguity', 'Deadlines', 'Impact', 'Goals', 'Fit', 'Technical'];
+  var QUESTIONS = [
+    { id: 'q1', theme: 'Teamwork', text: 'Tell me about a time you disagreed with a teammate.' },
+    { id: 'q2', theme: 'Teamwork', text: 'Describe a project where you depended on other teams to finish.' },
+    { id: 'q3', theme: 'Leadership', text: 'Tell me about a time you led without formal authority.' },
+    { id: 'q4', theme: 'Leadership', text: 'Describe a time you mentored or trained someone.' },
+    { id: 'q5', theme: 'Conflict', text: 'Tell me about a time stakeholders gave you conflicting priorities.' },
+    { id: 'q6', theme: 'Conflict', text: 'Describe a time you pushed back on a request.' },
+    { id: 'q7', theme: 'Failure', text: 'Tell me about a mistake you made and what you did about it.' },
+    { id: 'q8', theme: 'Failure', text: 'Describe a project that did not go as planned.' },
+    { id: 'q9', theme: 'Ambiguity', text: 'Tell me about a time you worked with unclear requirements.' },
+    { id: 'q10', theme: 'Ambiguity', text: 'Describe a time you had to learn a new tool or domain quickly.' },
+    { id: 'q11', theme: 'Deadlines', text: 'Tell me about a time you delivered under a tight deadline.' },
+    { id: 'q12', theme: 'Deadlines', text: 'Describe how you prioritize when everything is urgent.' },
+    {
+      id: 'q13', theme: 'Impact', text: 'Tell me about a time you improved a process.',
+      seed: {
+        short: "At Capital One, BIN inventory reporting was largely manual: data lived in 11 sources and people stitched extracts together by hand, which took weeks and was hard to trust. I designed and owned a Snowflake ETL pipeline that consolidates 7.76 million records into one master dataset, with automated refresh and data quality checks. Work that took weeks of comparing Excel sheets now comes from a quick snapshot, and leadership has one governed view. I also built a master data dictionary so the fixes stay fixed.",
+        cues: "Manual BIN reporting, 11 sources, Snowflake ETL, 7.76M records, weeks to a snapshot, data dictionary",
+        S: "Our BIN inventory reporting at Capital One was largely manual. Data lived across 11 different sources, and reporting on capacity, status, network, and product code meant stitching extracts together by hand. It was slow, error-prone, and hard to trust at scale.",
+        T: "I owned the design and delivery of an end-to-end Snowflake ETL architecture to replace the manual process with automated, reliable reporting.",
+        A: "I designed the ingestion and staging layers in Snowflake, built logic to standardize, validate, and deduplicate the BIN records, and modeled the data so every view comes from the same trusted dataset. I automated the refresh and added data quality checks and reconciliation against source. I also reconciled sources that tracked BINs at 6 and 8 digits, and built a master data dictionary and documentation so the same mismatches do not have to be rediscovered.",
+        R: "The pipeline consolidates 7.76M+ records from 11 sources into master BIN data. Work that used to take weeks of manually comparing Excel sheets now comes from a quick snapshot, and stakeholders have a single source of truth for inventory decisions."
+      }
+    },
+    { id: 'q14', theme: 'Impact', text: 'Tell me about a time you used data to change a decision.' },
+    {
+      id: 'q15', theme: 'Impact', text: 'Tell me about a time you had to explain complex data findings to a non-technical audience. How did you ensure they understood?',
+      seed: {
+        short: "In an internal audit of a bank's trading operations, I presented trade settlement delays to senior management who were not technical. I cut the analysis down to a few key visuals, focused on business impact, and used analogies and real examples. They grasped the issue quickly and approved an action plan that improved the settlement process.",
+        cues: "Trading ops audit, settlement delays, few key visuals, business impact, analogies, action plan",
+        S: "During an internal audit of a bank's trading operations, I was asked to present my findings on trade settlement delays to senior management, most of whom did not have a technical background.",
+        T: "I needed to turn a complex data analysis into something they could understand and act on.",
+        A: "I reduced the analysis to a few key visualizations and focused on the business impact instead of the technical detail. I used analogies and real-world examples to show how the delays could affect the bank's operations and compliance.",
+        R: "The presentation was well received, and senior management quickly grasped the significance of the issue. That led to a prompt action plan to address the delays and, ultimately, a better settlement process."
+      }
+    },
+    {
+      id: 'q16', theme: 'Goals', text: 'What is your short-term and long-term goal?',
+      fields: [
+        ['ST', 'Short-term', 'What you want to learn and deliver in your first year.'],
+        ['LT', 'Long-term', 'Where you want your career to head over five years or more.']
+      ],
+      seed: {
+        short: "Short term, I want to learn the team and the data, find where the manual effort and bottlenecks are, and automate them so teams get accurate information faster. Long term, I want to grow into a strategic role leading data initiatives, influencing risk and compliance decisions, and mentoring others.",
+        cues: "Learn the business, find bottlenecks, automate, lead data initiatives, mentor",
+        ST: "In the short term, I want to understand how the team works, build a strong foundation in the business and its data, see where the manual effort and bottlenecks are, and find ways to automate and streamline them. I want to add value by building scalable data solutions and improving reporting efficiency, so that teams get accurate information faster and with less manual effort.",
+        LT: "In the long term, I aim to grow into a strategic role where I can lead data initiatives, influence risk and compliance decisions, and mentor others, bridging the gap between data, business, and governance."
+      }
+    },
+    {
+      id: 'q17', theme: 'Fit', text: 'Why should we hire you?',
+      fields: [
+        ['1', 'Proven results', 'Your strongest skills and results that match the role.'],
+        ['2', 'Teamwork and leadership', 'How you work across teams and handle change.'],
+        ['3', 'Technical skills', 'The tools you know best and any recent learning.'],
+        ['4', 'Mindset and close', 'The qualities that set you apart and how you will contribute.']
+      ],
+      seed: {
+        short: "I bring a strong mix of technical skills, business understanding, and proven results in building solutions that directly support risk, compliance, and operational goals. In the first half of 2025 I delivered Tableau dashboards and automated workflows for control monitoring, issue validation, payment oversight, and watchlist compliance, replacing manual processes with scalable, real-time tools. I work well across teams, I'm strong in Python, SQL, Tableau, and Snowflake, and I stay focused on outcomes.",
+        cues: "Skills, business, results; 2025 dashboards; cross-functional; Python, SQL, Tableau, Snowflake; outcomes",
+        '1': "You should hire me because I bring a strong combination of technical skills, business understanding, and proven results in building solutions that directly support risk, compliance, and operational goals. In the first half of 2025, I delivered several Tableau dashboards and automated workflows that enhanced control monitoring, issue validation, payment oversight, and watchlist compliance, many of which replaced manual processes with scalable, real-time tools.",
+        '2': "I've worked with cross-functional teams, handled shifting priorities, and led projects from problem identification through implementation.",
+        '3': "I'm highly proficient in Python, SQL, Tableau, and Snowflake, and I recently completed an advanced Python certification to deepen my automation capabilities.",
+        '4': "Most importantly, I'm proactive, adaptable, and focused on delivering outcomes that add real value. I'm confident I can contribute quickly, while continuing to learn and grow with the team."
+      }
+    },
+    {
+      id: 'q18', theme: 'Fit', text: 'Why are you looking to move?',
+      fields: [
+        ['A', 'Your answer', 'Stay positive about your current role, then name what you want next.']
+      ],
+      seed: {
+        short: "I've had a great experience applying data analytics in risk management and internal audit, and now I want a new challenge: a larger, more complex portfolio where I can help shape strategy. This role's focus on using analytics to optimize processes is something I'm passionate about, and it fits my long-term goals.",
+        cues: "Positive about current role, new challenge, larger portfolio, shape strategy, optimize processes",
+        A: "I've had a great experience in my current role, in applying data analytics in internal audit, risk management. However, I'm looking for a new challenge that can help me continue to grow and develop my skills. However, I'm seeking a position that allows me to apply these skills in a larger, more complex portfolio and contribute to shaping strategies. This opportunity excites me because of its focus on leveraging analytics to optimize collections processes, which is something I'm passionate about and eager to explore further. I'm excited about the chance to contribute to a dynamic team and take on new challenges that align with my long-term career goals."
+      }
+    },
+    {
+      id: 'q19', theme: 'Fit', text: 'Why do you want to work for us?',
+      fields: [
+        ['A', 'Generic answer', 'Works for any role. Read it as is, or add the company line below.'],
+        ['C', 'Add for each company', 'One line naming the company, the team and one specific thing you admire about how they work.']
+      ],
+      seed: {
+        short: "My background in risk analytics, issue validation, and internal audit gives me a strong foundation in control testing and data-driven analysis. This role combines my SQL and Tableau skills with my passion for insights that drive better decisions, and I'm drawn to the complexity of the work and how your team uses data to shape strategy.",
+        cues: "Background, SQL and Tableau, complexity, how they use data, detect risks early",
+        A: "With my background in risk analytics, issue validation, and internal audit, I'm excited to bring a strong foundation in control testing and data-driven analysis to your team. This role is a great fit because it combines my SQL and Tableau skills with my passion for uncovering insights and driving better decisions. I'm particularly drawn to the complexity and impact of the work, and to how your organization uses data to shape smart strategy. I'm eager to contribute in a collaborative environment where I can help detect emerging risks early and deliver clear, actionable insights to leadership."
+      }
+    },
+    {
+      id: 'q20', theme: 'Conflict', text: "A stakeholder says your dashboard numbers don't match theirs. What do you do?",
+      fields: [
+        ['A', 'Your answer', 'Walk through your steps in order, then say what you put in place to prevent a repeat.']
+      ],
+      seed: {
+        short: "I stay curious, not defensive. I ask which report and filters they used, reconcile totals, date ranges, and definitions, then trace lineage back to the source. It's usually a definition or filter difference. I document it and agree on the source of truth. If it's my error, I own it, fix it, and add a check so it can't recur.",
+        cues: "Curious not defensive, ask filters, reconcile, trace lineage, document, own it",
+        A: "I stay curious, not defensive. I ask what report and filters they used, then reconcile the two at a high level (totals, date ranges, definitions), then trace lineage back to source. Usually it's a definition or filter difference. I document the finding and agree on the source of truth. If it's my error, I own it, fix it, and add a check so it can't recur."
+      }
+    },
+    {
+      id: 'q21', theme: 'Technical', text: 'How would you use AI in Finance analytics?',
+      fields: [
+        ['A', 'Your answer (draft)', 'Name two or three uses, one example from your own work, and how you keep it governed.']
+      ],
+      seed: {
+        short: "I'd use AI to cut manual work and surface insights sooner: automating reconciliations and first-draft commentary, detecting anomalies earlier, and improving forecasts. With governance: validate outputs against source data, keep a human reviewer, and protect sensitive data.",
+        cues: "Automate, detect, forecast, govern",
+        A: "I'd use AI to remove manual work and surface insights sooner, while keeping people accountable for the decisions. First, automation: AI can speed up repetitive work like reconciling data sources, drafting SQL, and writing first-pass commentary on variances, so analysts spend their time on judgment. Second, detection: I've already used anomaly detection to surface risk indicators, and I'd extend that with models that flag unusual transactions or trends earlier. Third, forecasting: models that improve forecasts for things like volumes, expenses, and portfolio performance. Throughout, I'd build in governance: validate model outputs against source data, document assumptions, keep a human reviewer in the loop, and protect sensitive data. The goal is faster, more accurate reporting that leadership can trust."
+      }
+    },
+    {
+      id: 'q22', theme: 'Ambiguity', text: 'How do you approach newly assigned tasks or projects? What do you do when a task or project is assigned to you?',
+      fields: [
+        ['A', 'Your answer', 'Name your steps in order.'],
+        ['E', 'Example (draft)', 'One real project where you followed these steps.']
+      ],
+      seed: {
+        short: "I clarify the main goal, break it into smaller milestones, identify who is involved, and plan my tasks. Then I set regular check-ins to track progress and catch problems early. On BIN inventory reporting, for example, I split the work into the Snowflake ETL, the multi-dimension reporting, and the automated dashboards.",
+        cues: "Goal, milestones, people, plan, check-ins",
+        A: "When a new project is assigned to me, I start by making sure I understand the main goal and what success looks like, then I break it into smaller milestones that lead to it. Next, I identify the teammates and stakeholders involved and plan my tasks around those milestones and the timeline. Finally, I set up regular check-ins to track progress and catch unexpected problems early, so we can adjust before they put the deadline at risk.",
+        E: "A good example is the BIN inventory reporting I own at Capital One. The main goal was one governed view of the full BIN landscape. I broke it into smaller goals: a Snowflake ETL that processes more than 7.7 million records, reporting across capacity, status, network, and product-code dimensions, and automated executive dashboards in Tableau. I also built a master data dictionary and process documentation, so the definitions are clear and others can follow the pipeline. The result is a centralized Snowflake and Tableau reporting ecosystem that gives leadership real-time monitoring of the BIN inventory."
+      }
+    },
+    {
+      id: 'q23', theme: 'Teamwork', text: 'Have you ever given negative feedback to anyone on the team?',
+      fields: [
+        ['A', 'Your answer', 'Be honest. If you have a real example, add it here.']
+      ],
+      seed: {
+        short: "I haven't had to give formal negative feedback yet, but I would do it privately and promptly, focused on specific behavior and its impact, with a suggested way forward. I also welcome feedback from anyone, because teams cannot progress without it.",
+        cues: "Honest, private, specific, way forward, welcome feedback",
+        A: "I haven't had to give formal negative feedback to a teammate yet, but I understand why it matters. An organization cannot succeed unless feedback flows freely in all directions, regardless of rank. I wouldn't hesitate to give it. I would do it privately and promptly, focus on specific behavior and its impact instead of the person, and suggest a way forward. I'm also ready to receive feedback from anyone, because we cannot progress without giving and receiving it."
+      }
+    },
+    {
+      id: 'q24', theme: 'Deadlines', text: 'Sometimes it is just not possible to get everything on your to-do list done. Tell me about a time your responsibilities got overwhelming. What did you do?',
+      seed: {
+        short: "I was building the waiver lifecycle dashboard from Salesforce data while also supporting ongoing stakeholder reporting requests, and the timelines overlapped. I ranked my tasks by urgency and business impact, aligned with stakeholders on priorities, and delivered the high-impact items first, like an accurate weekly refresh and the key metrics, scheduling the rest for later. I also reused Tableau components and automated parts of the data preparation. I delivered the dashboard on time and kept stakeholders informed throughout.",
+        cues: "Waiver lifecycle dashboard, ranked by impact, aligned with stakeholders, high-impact first, reused and automated, on time",
+        S: "I was working on the waiver lifecycle dashboard using Salesforce data while also supporting ongoing reporting requests from stakeholders. The workload became overwhelming because of tight timelines and overlapping priorities.",
+        T: "Deliver the dashboard on time and keep up with stakeholder requests without losing accuracy.",
+        A: "I broke my tasks down by urgency and business impact, then aligned with stakeholders to clarify priorities and set realistic expectations. I focused on high-impact items first, such as an accurate weekly refresh and the key metrics, and scheduled less critical enhancements for later. I also streamlined my workflow by reusing existing Tableau components and automating parts of the data preparation.",
+        R: "I delivered the dashboard on time, kept the data accurate, and kept stakeholders informed throughout the process."
+      }
+    },
+    {
+      id: 'q25', theme: 'Conflict', text: 'Tell me about a time you had to deliver a difficult message that you suspected would not be well received. How did you deliver the message, and what was the result?',
+      seed: {
+        short: "While building a DN/DCI waivers dashboard for the risk team, I found significant data inconsistencies and Salesforce to Snowflake connection limitations at the source. Fixing them meant delaying a release stakeholders were expecting. I called a meeting, showed the problem with data examples, explained the impact on audit and reporting accuracy, and came with a revised timeline and a plan to fix and validate the data. They did not love the delay at first, but they appreciated the transparency, and we delivered a more reliable solution.",
+        cues: "DN/DCI waivers dashboard, data inconsistencies, delay, meeting with examples, revised timeline and fix plan, more confidence",
+        S: "While working on a DN/DCI waivers dashboard for the risk team, I identified significant data inconsistencies and Salesforce to Snowflake data connection limitations coming from the sources. Fixing the issue meant delaying the dashboard release, which stakeholders were already expecting.",
+        T: "Communicate the delay while maintaining trust, and make sure the team understood the risk of proceeding with inaccurate data.",
+        A: "I approached it proactively. I scheduled a meeting with stakeholders, explained the issue clearly using data examples, and outlined the potential impact on audit and reporting accuracy. Instead of just presenting the problem, I proposed a revised timeline along with a plan to fix and validate the data.",
+        R: "The delay was not well received at first, but the stakeholders appreciated the transparency and agreed with the approach. We delivered a more reliable solution, and it strengthened confidence in our reporting process."
+      }
+    },
+    {
+      id: 'q26', theme: 'Deadlines', text: 'How do you manage tight deadlines?',
+      fields: [
+        ['A', 'Your answer', 'Name your method, then one short example.']
+      ],
+      seed: {
+        short: "I focus on prioritization, clarity, and efficiency. I split work into critical and non-critical tasks, align with stakeholders on what must ship versus what can be phased, and plan short milestones. I flag risks and dependencies early so there are no surprises. On a risk dashboard with weekly refreshes, I prioritized pipeline stability first and automated repetitive steps, so I met deadlines without compromising quality.",
+        cues: "Critical vs non-critical, align with stakeholders, short milestones, flag risks early, pipeline stability first, automate",
+        A: "I manage tight deadlines by focusing on prioritization, clarity, and efficiency. First, I break the work into critical and non-critical tasks and align with stakeholders on what must be delivered versus what can be phased. Then I create a structured plan with short milestones and track progress closely.\nI also communicate proactively if there are risks or dependencies, so there are no surprises. For example, while working on a risk dashboard with weekly refresh requirements, I prioritized data pipeline stability first and automated repetitive steps, which helped me meet deadlines consistently without compromising quality.\nOverall, I stay organized, communicate early, and focus on delivering the highest-impact work first."
+      }
+    },
+    {
+      id: 'q27', theme: 'Conflict', text: 'Tell me about a time you disagreed with your manager.',
+      seed: {
+        short: "My manager wanted to skip a data validation step to hit a tight deadline. I respectfully explained the risk of inaccurate reporting and suggested a compromise: deliver the critical KPIs immediately while completing full validation in parallel. My manager agreed, and we delivered on time without compromising data quality. I raise concerns with a solution, not just a disagreement.",
+        cues: "Skip validation, explained the risk, compromise, critical KPIs first, validate in parallel, on time",
+        S: "My manager wanted to skip a data validation step to meet a tight deadline.",
+        T: "Protect the accuracy of the reporting without missing the deadline.",
+        A: "I respectfully explained the potential risks of inaccurate reporting and suggested a compromise: prioritize the critical KPIs for immediate delivery while completing full validation in parallel.",
+        R: "My manager agreed, and we delivered on time without compromising data quality. I focus on respectfully raising concerns with solutions rather than just disagreeing."
+      }
+    },
+    {
+      id: 'q28', theme: 'Leadership', text: 'How have you supported teammates beyond your role level?',
+      fields: [
+        ['A', 'Your answer', 'Give two or three specific ways you helped, and the effect on the team.']
+      ],
+      seed: {
+        short: "Across several projects I supported teammates, including senior ones, with Tableau dashboard builds and Snowflake table research: finding the right backend tables, optimizing queries, and designing layouts that match team standards. I also wrote GitHub job aids for Streamlit setup and Vault credential creation, and led a Streamlit knowledge session for the team. I see knowledge sharing as risk reduction: the more people understand a system, the stronger support becomes.",
+        cues: "Tableau builds, Snowflake table research, query optimization, GitHub job aids, Streamlit session, knowledge sharing reduces risk",
+        A: "Across multiple projects, I supported teammates, including senior members, with Tableau dashboard builds and Snowflake table research. I often helped identify the right backend tables, optimize queries, and design layouts aligned with team standards. I also created GitHub job aids for Streamlit setup and Vault credential creation, and led a Streamlit knowledge session for the team. I see knowledge sharing as operational risk reduction: when more people understand the system, support becomes stronger."
+      }
+    },
+    {
+      id: 'q29', theme: 'Technical', text: 'How do you ensure data accuracy in dashboards?',
+      fields: [
+        ['A', 'Your answer', 'Name your checks in order, then one example where a check caught something.']
+      ],
+      seed: {
+        short: "I validate source samples, confirm metric definitions with stakeholders, test calculation logic, and perform trend sanity checks. In control testing projects, I also validated SQL and logic directly before publishing results.",
+        cues: "Source samples, metric definitions with stakeholders, calculation logic, trend sanity checks, SQL validation",
+        A: "I validate at three levels: source check, logic check, and trend sanity check.\nI sample source records from Snowflake or ServiceNow, validate aggregation logic, and compare trends against expected operational behavior. In control testing projects, I also validated code logic directly. For high-risk metrics like approval rates and waivers, I review definitions with stakeholders before finalizing calculations."
+      }
+    }
+  ];
+  var SEED = {
+    personal: [],
+    work: [{
+      id: 'wp3', title: 'BIN Inventory Management',
+      seed: {
+        role: "Principal Associate, Payments Analytics, Capital One (Jan 2026 to present)",
+        summary: "I own the Snowflake pipeline behind our BIN inventory reporting. It consolidates 7.76 million records from 11 sources into one master dataset. Work that took weeks of comparing Excel sheets by hand now comes from a quick snapshot, and leadership gets one governed view in Tableau. The hardest part was reconciling sources that tracked BINs at 6 and 8 digits, so I standardized the naming, split the ranges, and tied everything back to each source.",
+        cues: "7.76M records, 11 sources, weeks to a snapshot, one governed view, 6 vs 8 digit reconciliation, data dictionary",
+        situation: "Our BIN (Bank Identification Number) inventory reporting was largely manual. Data lived across 11 different sources, and reporting on capacity, status, network, and product code meant stitching together extracts by hand. It was slow, error-prone, and hard to trust at scale, with more than 7.76 million records involved.",
+        task: "I owned the design and delivery of an end-to-end Snowflake ETL architecture that would replace the manual process with automated, reliable BIN inventory reporting across those four dimensions.",
+        action: "I handled the pipeline from source to report:\n- Designed the ingestion and staging layers in Snowflake, landing raw data first and then transforming it into clean, reporting-ready tables.\n- Built transformation logic to standardize and validate BIN records, including deduplication and handling of status changes.\n- Modeled the data so capacity, status, network, and product-code views could all be produced from the same trusted dataset.\n- Automated scheduling so reports refresh without manual intervention.\n- Added data quality checks and reconciliation so numbers could be verified against source.",
+        result: "The pipeline now consolidates 7.76M+ records from 11 data sources into master BIN data and delivers automated BIN inventory reporting. Work that used to take weeks of manually comparing individual Excel sheets now comes from a quick snapshot. It also improved consistency and accuracy, and gave stakeholders a single source of truth for inventory decisions.",
+        stack: "Snowflake (ingestion, staging, transformation and scheduling) with Tableau executive dashboards.",
+        challenges: "Hardest part: reconciling BINs across sources. Each source named attributes differently, and much of the data had been maintained manually, so the documents had errors. Some ranges were tracked at 6 digits and others at 8, so one 6-digit range could map to several 8-digit ranges, and the sources did not agree on which level they were describing.\nI needed one trusted, reconciled view that could be traced back to every source. I profiled each source first to find where names, formats, and values diverged, instead of assuming they matched. I normalized attribute names to a single convention based on the existing documentation, so the mapping was defensible and not arbitrary, and I normalized values (status, network, product code) so the same thing was represented the same way everywhere. For the 6 versus 8 digit problem, I split the affected ranges into a consistent granularity, applied the business logic at that level, and reconciled back to each original source so nothing was lost or double counted. I investigated every mismatch instead of silently dropping or overwriting records.\nResult: the sources now reconcile to one consistent dataset, the risk of manual error is much lower, and the reporting logic runs on clean, standardized data.",
+        differently: "The knowledge about how these sources differed lived in people's heads or in scattered, error-prone documents, so anyone new to the data would hit the same mismatches. Beyond delivering the pipeline, I built a master data dictionary defining each attribute, its standardized name, valid values, and how it maps to each source. I also documented the process, the mismatches I found, and the current state of the data.\nResult: people working on this data have a single reference, onboarding is faster, the same mismatches do not have to be rediscovered, and the reporting is easier to audit and maintain.",
+        spoken: "Hardest part: The hardest part was reconciliation. Every source named things differently, and because of manual maintenance there were errors in the documents. The biggest challenge was that some ranges were at 6 digits and others at 8, so I had to split those ranges, apply the logic at a consistent level, and then tie everything back to each source. I standardized the naming and values based on the existing documentation first, then built the logic on top of that.\n\nWhat I did beyond the task: Rather than just fixing the data, I wanted to make sure the problem stayed fixed. I built a master data dictionary and documented the mismatches, the process, and the current state, so anyone working on this later has a clear source of truth."
+      }
+    }, {
+      id: 'wp4', title: 'Control Effectiveness Dashboard (Oversight Monitoring)',
+      seed: {
+        summary: "In Oversight Monitoring, control effectiveness was tracked in spreadsheets, so it was hard to tell high-level risk signals from detailed control changes. I redesigned the reporting instead of just digitizing it: a summary KRI/KPI view for leadership, drill-downs for control-level changes, trend views for recurring issues, and filters and search, all on an automated Snowflake and Airflow pipeline with validation checks. It became the team's standard reporting tool.",
+        cues: "Spreadsheets, summary first and detail on demand, drill-downs, trends, filters and search, Airflow and validation, team standard",
+        role: "Lead Data Science Analyst, Discover (Sep 2024 to Dec 2025)",
+        situation: "In the Oversight Monitoring team, control effectiveness tracking was managed through spreadsheets, which made it difficult to distinguish between high-level risk indicators and detailed control-level changes. This often caused confusion during governance reviews and required additional manual explanations.",
+        task: "I was responsible for supporting reporting, but I saw that the way information was structured needed to change, so stakeholders could quickly interpret both the summary risk signals and the underlying control details.",
+        action: "Instead of just digitizing the existing process, I redesigned the reporting structure:\n- Separated KRI/KPI summary metrics into a high-level dashboard view for leadership.\n- Created drill-down views with detailed control changes, including design updates and effectiveness trends.\n- Added time-based trend visualizations to highlight recurring issues, not just point-in-time status.\n- Added dynamic filters and keyword search so users can quickly find specific controls.\n- Automated the data pipeline from Snowflake with Airflow and added validation checks to keep the reporting accurate.\nThis matched how risk and audit stakeholders actually consume information: summary first, detail on demand.",
+        result: "The dashboard significantly improved clarity in governance meetings, reduced the need for manual explanations, and enabled faster identification of recurring control issues. It also improved audit readiness by clearly separating high-level risk indicators from supporting detail, and it became the standard reporting tool for the team.",
+        stack: "Snowflake and Airflow for the pipeline, Tableau for the dashboard."
+      }
+    }, {
+      id: 'wp5', title: 'Payments Waivers Dashboard (Salesforce Data)',
+      seed: {
+        summary: "I built a Tableau dashboard on Salesforce data that gave one unified view of waiver status across the DN and DCI categories: approved, expired, declined, and expiring, with filters and historical trends. It enabled proactive follow-up on expiring waivers and supported client-level reporting. I also flagged Salesforce connection limits and adjusted the design around them.",
+        cues: "No unified view, Tableau on Salesforce, approved/expired/declined/expiring, filters, historical trends, Salesforce connection limits",
+        situation: "There was no unified view to monitor the status of different waiver types across the DN and DCI categories.",
+        task: "Create a dashboard to track approved, expired, declined, and expiring waivers, with segmentation and historical trends, using Salesforce data.",
+        action: "Using Salesforce data, I built a Tableau dashboard with filters for client type, expiration buckets, and waiver type, plus historical trend analysis. I also flagged Salesforce connection limits and adjusted the design accordingly.",
+        result: "Improved visibility into the waiver lifecycle, enabled proactive follow-up on expiring waivers, and supported client-level reporting needs.",
+        stack: "Salesforce data and Tableau.",
+        challenges: "Salesforce connection limits. I flagged them and adjusted the design accordingly."
+      }
+    }, {
+      id: 'wp1', title: 'Consent-order remediation analytics',
+      seed: {
+        summary: "At Discover, I worked on a consent-order remediation where student loan customers who should have had interest waived after natural disasters were charged interest between DRPs. I translated the business logic into code to identify the impacted customers, and passed the list to business partners so customer harm was avoided.",
+        cues: "Consent order, interest waiver, impacted customers, business logic to code, avoided customer harm",
+        role: "Senior Data Science Analyst, Discover Products Inc. (Sep 2022 to Sep 2024)",
+        situation: "A regulatory consent-order remediation effort at Discover. Interest waivers are issued to student loan holders during natural disasters, but due to systemic issues, some customers were charged interest between DRPs.",
+        task: "Identify the impacted customers who might be eligible for an interest reduction, accurately and on time.",
+        action: "I developed an understanding of the business logic and translated it into code to accurately identify the impacted population.",
+        result: "I identified the impacted customers and passed those inputs to business partners so customer harm was avoided, which supported timely and accurate remediation."
+      }
+    }, {
+      id: 'wp2', title: 'Watchlist Management Automation (OFAC)',
+      seed: {
+        summary: "I automated the daily OFAC, CAPTA, and 311 watchlist checks that compliance teams were doing by hand. A Python job pulls the daily updates, compares them with internal data, and generates Excel reports on monthly sheets, so checks are consistent and watchlist matching is more reliable.",
+        cues: "Manual daily checks, Python scrape, compare to internal data, monthly Excel reports, year-change fix",
+        situation: "Compliance teams manually checked the OFAC, CAPTA, and 311 watchlists every day and compared them with internal data, which was time-consuming and error-prone.",
+        task: "Automate the end-to-end process of fetching and comparing the daily sanctions data.",
+        action: "I used Python to scrape the daily updates from the OFAC website and compare them with internal data from ESLS Operations Strategy. I then auto-generated Excel reports organized into monthly sheets.",
+        result: "Saved significant manual effort, made the daily compliance checks consistent, and improved the reliability of watchlist matching and tracking.",
+        stack: "Python and Excel.",
+        challenges: "The reports were organized into monthly sheets, and the data updated smoothly from month to month. The logic failed when the year changed, so I worked out why it broke and fixed it."
+      }
+    }]
+  };
+  var PROJECT_TYPES = {
+    personal: {
+      add: 'Add personal project',
+      head: 2,
+      lede: 'One card per project. Keep each answer short enough to say in under two minutes.',
+      fields: [
+        ['summary', '30-second version', 'Say this first: what it is, the result, one number.'],
+        ['cues', 'Cue words', 'Four or five keywords to say it from memory.'],
+        ['why', 'Why you built it', 'The problem or curiosity behind it.'],
+        ['stack', 'Tools and tech', 'Languages, platforms and data sources.'],
+        ['role', 'What you did', 'Your part, the decisions you made, the scope.'],
+        ['outcome', 'Outcome and what you learned', 'Results, numbers, and what you would change.'],
+        ['followups', 'Follow-up questions to expect', 'Write the hard ones and your answers.']
+      ]
+    },
+    work: {
+      add: 'Add work project',
+      head: 2,
+      lede: 'Each card opens with a 30-second version. Open Full detail for the STAR story, tools and challenges.',
+      fields: [
+        ['summary', '30-second version', 'Say this first: the result, one number, and the hardest part.'],
+        ['cues', 'Cue words', 'Four or five keywords to say it from memory.'],
+        ['role', 'Role and employer', 'Your title, employer and dates.'],
+        ['situation', 'Situation', 'Set the scene in two sentences: team, problem and why it mattered.', 'S'],
+        ['task', 'Task', 'What you were responsible for or trying to achieve.', 'T'],
+        ['action', 'Action', 'What you did, step by step. Say "I" for your own part.', 'A'],
+        ['result', 'Result', 'The outcome with a number if you have one, and what you learned.', 'R'],
+        ['stack', 'Tools and systems', 'Platforms, pipelines and reporting tools.'],
+        ['challenges', 'Challenges and how you solved them', 'One real obstacle and your fix.'],
+        ['differently', 'What you did beyond the task', 'Anything you added that nobody asked for.'],
+        ['spoken', 'Spoken versions', 'Short versions you can say out loud.'],
+        ['followups', 'Follow-up questions to expect', 'Write the hard ones and your answers.']
+      ]
+    }
+  };
+  var PITCH_BLOCKS = [
+    ['intro', 'Introduction', 'Your name, role, employer and years of experience.'],
+    ['start', 'How you started', 'Where your career began and the skills it gave you.'],
+    ['current', 'Your current role', 'What you own today, with a number or a named result.'],
+    ['enjoy', 'What you enjoy most', 'The kind of work you do best, with proof from past roles.'],
+    ['close', 'Why this role', 'How you work with others, and why this role and team.']
+  ];
+  var PITCH_FULL = {};
+  var PITCH_SEED = {
+    intro: "I'm Praveena Pusuluri, a Principal Associate in Payments Analytics at Capital One, with six-plus years building automated reporting and data pipelines in financial services.",
+    start: "I started my journey in audit analytics and later in CRM analytics. That gave me a strong foundation in analyzing and improving risk-related processes. Along the way I picked up Snowflake, Python, Airflow, Tableau, and GitHub, and I got comfortable adapting quickly to new tools and data environments.",
+    current: "Today I own the Snowflake ETL behind BIN inventory reporting: 7.76 million records from 11 sources, delivered through governed executive dashboards.",
+    enjoy: "What I enjoy most is replacing manual, error-prone work with self-service systems. I worked on automated risk and compliance pipelines with Airflow, cutting manual effort by up to 50%, and built Tableau dashboards for risk and control monitoring.",
+    close: "I work closely with business and oversight stakeholders and I take projects from identifying the problem through implementation. I'm excited to bring that experience to this role and support the team's risk monitoring goals."
+  };
+  var STAR = [
+    ['S', 'Situation', 'Set the scene in two sentences: where, when and who was involved.'],
+    ['T', 'Task', 'What you were responsible for or trying to achieve.'],
+    ['A', 'Action', 'What you did, step by step. Say "I" for your own part.'],
+    ['R', 'Result', 'The outcome with a number if you have one, and what you learned.']
+  ];
+
+  /* ---------- state ---------- */
+  var S = { edits: {}, added: { personal: [], work: [], behavioral: [] }, removed: {}, done: {}, tab: 'pitch' };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { S = Object.assign(S, JSON.parse(raw)); }
+  } catch (e) {}
+  S.added = Object.assign({ personal: [], work: [], behavioral: [] }, S.added);
+  S.edits = S.edits || {}; S.removed = S.removed || {}; S.done = S.done || {};
+  S.locked = S.locked !== false;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function get(k, d) {
+    if (k === 'pitch:target' && Object.prototype.hasOwnProperty.call(S.edits, k)) return S.edits[k];
+    return d === undefined ? '' : d;
+  }
+  function set(k, v) { S.edits[k] = v; save(); }
+
+  var current = 'pitch';
+  var hashTab = (location.hash || '').slice(1);
+  if (TABS.some(function (t) { return t.id === hashTab; })) current = hashTab;
+  else if (TABS.some(function (t) { return t.id === S.tab; })) current = S.tab;
+  var bFilter = 'All';
+
+  var tabsEl = document.getElementById('tabs');
+  var panel = document.getElementById('panel');
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function wc(t) { var m = String(t).trim().match(/\S+/g); return m ? m.length : 0; }
+  function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function slug(k) { return String(k).replace(/[^a-z0-9]/gi, '-'); }
+  function resetBtn() { return ''; }
+  function textarea(key, hint, rows, def) {
+    var v = String(get(key, def));
+    var has = v.trim().length > 0;
+    return '<div class="text' + (has ? '' : ' empty') + '" id="f-' + slug(key) + '">' + (has ? esc(v) : 'Not added yet') + '</div>';
+  }
+  function field(key, label, hint, letter, def) {
+    var ta = textarea(key, hint, 3, def);
+    return '<div class="field"><label for="f-' + slug(key) + '">' +
+      (letter ? '<span class="chip">' + letter + '</span>' : '') +
+      '<span>' + esc(label) + '</span>' + resetBtn(key) + '</label>' + ta + '</div>';
+  }
+  function projects(type) {
+    return SEED[type].concat(S.added[type]).filter(function (p) { return !S.removed[p.id]; });
+  }
+  function questions() {
+    return QUESTIONS.concat(S.added.behavioral).filter(function (q) { return !S.removed[q.id]; });
+  }
+  function pv(k) { return get('pitch:' + k, PITCH_SEED[k]); }
+  function pitchText() {
+    return PITCH_BLOCKS.map(function (b) { return pv(b[0]).trim(); }).filter(Boolean).join('\n\n');
+  }
+  function doneCount(list) { return list.filter(function (x) { return S.done[x.id]; }).length; }
+
+  /* ---------- tabs ---------- */
+  function renderTabs() {
+    tabsEl.innerHTML = TABS.map(function (t) {
+      var sel = t.id === current;
+      return '<button role="tab" class="tab" id="tab-' + t.id + '" data-tab="' + t.id + '" aria-selected="' + sel +
+        '" aria-controls="panel" tabindex="' + (sel ? 0 : -1) + '"><span>' + t.name +
+        '</span><span class="tab-meta" data-meta="' + t.id + '"></span></button>';
+    }).join('');
+    refreshTabs();
+  }
+  function refreshTabs() {
+    var p = projects('personal'), w = projects('work'), q = questions();
+    var m = {
+      pitch: wc(pitchText()) + ' words',
+      personal: doneCount(p) + '/' + p.length + ' rehearsed',
+      work: doneCount(w) + '/' + w.length + ' rehearsed',
+      behavioral: doneCount(q) + '/' + q.length + ' rehearsed'
+    };
+    document.querySelectorAll('[data-meta]').forEach(function (el) { el.textContent = m[el.dataset.meta]; });
+  }
+  function selectTab(id, focus) {
+    current = id; S.tab = id; save();
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    renderTabs(); renderPanel();
+    panel.setAttribute('aria-labelledby', 'tab-' + id);
+    if (focus) { var b = document.getElementById('tab-' + id); if (b) b.focus(); }
+  }
+  tabsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (b) selectTab(b.dataset.tab);
+  });
+  tabsEl.addEventListener('keydown', function (e) {
+    var i = TABS.findIndex(function (t) { return t.id === current; });
+    if (e.key === 'ArrowRight') { e.preventDefault(); selectTab(TABS[(i + 1) % TABS.length].id, true); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab(TABS[(i + TABS.length - 1) % TABS.length].id, true); }
+  });
+
+  /* ---------- panels ---------- */
+  function pitchPanel() {
+    var target = Number(get('pitch:target', '60'));
+    var blocks = PITCH_BLOCKS.map(function (b) {
+      var key = 'pitch:' + b[0];
+      var ta = textarea(key, b[2], 4, PITCH_SEED[b[0]]);
+      return '<div class="card"><div class="field"><label for="f-' + slug(key) + '"><span>' + esc(b[1]) +
+        '</span><span class="count" data-count="' + b[0] + '"></span>' + resetBtn(key) + '</label>' + ta + '</div>' +
+        (PITCH_FULL[b[0]]
+          ? '<details class="more"><summary>Full version (not in the script)</summary><div class="field">' +
+            textarea(key + '_full', 'Longer version for when they ask for more.', 5, PITCH_FULL[b[0]]) + '</div></details>'
+          : '') +
+        '</div>';
+    }).join('');
+    var seg = [30, 60, 90, 120].map(function (n) {
+      return '<button class="btn" data-action="target" data-n="' + n + '" aria-pressed="' + (n === target) + '">' + n + ' sec</button>';
+    }).join('');
+    return '<p class="panel-lede">Each block below builds the read-aloud script on the right. Read it aloud against the clock.</p>' +
+      '<div class="pitch-grid"><div class="stack">' + blocks + '</div>' +
+      '<aside class="card preview" aria-label="Read-aloud preview">' +
+      '<h2>Read-aloud script</h2>' +
+      '<div class="seg" role="group" aria-label="Target length">' + seg + '</div>' +
+      '<div class="gauge" id="gauge" aria-hidden="true"><div class="gauge-fill" id="g-fill"></div></div>' +
+      '<dl class="stats"><div><dt>Words</dt><dd id="s-words">0</dd></div><div><dt>Speaking</dt><dd id="s-time">0:00</dd></div><div><dt>Goal</dt><dd id="s-goal">0</dd></div></dl>' +
+      '<p class="gauge-msg" id="g-msg" aria-live="polite"></p>' +
+      '<div class="script" id="script" tabindex="0"></div>' +
+      '<div class="row"><button class="btn" data-action="copy">Copy script</button><span class="hint" id="copy-msg" aria-live="polite"></span></div>' +
+      '<div class="timer"><span class="label">Practice timer</span><span class="readout" id="timer-readout">0:00</span>' +
+      '<button class="btn primary" id="timer-btn" data-action="timer-toggle">Start</button>' +
+      '<button class="btn" data-action="timer-reset">Reset</button></div>' +
+      '</aside></div>';
+  }
+  function updatePitch() {
+    var text = pitchText(), w = wc(text);
+    var target = Number(get('pitch:target', '60'));
+    var goal = Math.round(target * PACE / 60);
+    var secs = w / PACE * 60;
+    var gauge = document.getElementById('gauge'); if (!gauge) return;
+    PITCH_BLOCKS.forEach(function (b) {
+      var el = panel.querySelector('[data-count="' + b[0] + '"]');
+      if (el) el.textContent = wc(pv(b[0])) + ' words';
+    });
+    document.getElementById('s-words').textContent = w;
+    document.getElementById('s-time').textContent = fmt(secs);
+    document.getElementById('s-goal').textContent = goal;
+    document.getElementById('g-fill').style.width = Math.min(100, goal ? w / goal * 100 : 0) + '%';
+    var over = w > goal * 1.15, ok = w >= goal * 0.8 && !over;
+    gauge.className = 'gauge' + (ok ? ' ok' : '') + (over ? ' over' : '');
+    var msg;
+    if (!w) msg = 'Start typing to see how your pitch measures against ' + target + ' seconds.';
+    else if (over) msg = 'About ' + (w - goal) + ' words over. Cut the weakest proof point.';
+    else if (ok) msg = 'On target for ' + target + ' seconds.';
+    else msg = 'Room for about ' + (goal - w) + ' more words.';
+    document.getElementById('g-msg').textContent = msg;
+    var sc = document.getElementById('script');
+    sc.textContent = text || 'Your blocks appear here as one script.';
+    sc.className = 'script' + (text ? '' : ' empty');
+    var ro = document.getElementById('timer-readout');
+    if (ro) ro.className = 'readout' + (elapsed > target ? ' over' : '');
+  }
+
+  function projectCard(type, p) {
+    var T = PROJECT_TYPES[type], done = !!S.done[p.id], tk = p.id + ':title';
+    function fld(f) { return field(p.id + ':' + f[0], f[1], f[2], f[3] || '', p.seed && p.seed[f[0]]); }
+    return '<article class="card" data-id="' + p.id + '">' +
+      '<div class="card-head">' +
+      '<h2 class="title-text" id="t-' + p.id + '">' + esc(p.title || 'Untitled project') + '</h2>' +
+      '<div class="head-actions">' +
+      '<button class="btn" data-action="done" data-id="' + p.id + '" aria-pressed="' + done + '">Rehearsed</button>' +
+      '<button class="btn" data-action="collapse" aria-expanded="true">Collapse</button>' +
+      '' +
+      '</div></div>' +
+      '<div class="card-body">' +
+      '<div class="fields head">' + T.fields.slice(0, T.head).map(fld).join('') + '</div>' +
+      '<details class="more"><summary>Full detail</summary><div class="fields">' +
+      T.fields.slice(T.head).map(fld).join('') + '</div></details>' +
+      '</div></article>';
+  }
+  function projectPanel(type) {
+    var T = PROJECT_TYPES[type], list = projects(type);
+    return '<div class="panel-head"><p class="panel-lede">' + T.lede + '</p>' +
+      '</div>' +
+      '<div class="stack">' +
+      (list.length ? list.map(function (p) { return projectCard(type, p); }).join('')
+        : '<div class="empty-state">No projects here yet. Send the details in the chat and Claude will add them.</div>') +
+      '</div>';
+  }
+
+  function qFields(q) { return q.fields || STAR; }
+  function qStatus(q) {
+    if (S.done[q.id]) return { text: 'Rehearsed', done: true };
+    var fs = [['short']].concat(qFields(q));
+    var n = fs.filter(function (s) { return get(q.id + ':' + s[0], q.seed && q.seed[s[0]]).trim(); }).length;
+    return { text: n + '/' + fs.length + ' written', done: false };
+  }
+  function questionCard(q) {
+    var done = !!S.done[q.id];
+    return '<details class="card q" data-id="' + q.id + '"><summary>' +
+      '<span class="q-text">' + esc(q.text) + '</span><span class="tag">' + esc(q.theme) + '</span>' +
+      '<span class="status" data-status="' + q.id + '"></span></summary>' +
+      '<div class="q-body"><div class="fields head">' +
+      field(q.id + ':short', 'Short answer', 'Lead with the answer in one sentence, then one example and the result.', '', q.seed && q.seed.short) +
+      field(q.id + ':cues', 'Cue words', 'Four or five keywords to say it from memory.', '', q.seed && q.seed.cues) +
+      '</div><details class="more"><summary>Full answer</summary><div class="fields">' +
+      qFields(q).map(function (s) { return field(q.id + ':' + s[0], s[1], s[2], s[0], q.seed && q.seed[s[0]]); }).join('') +
+      '</div></details><div class="q-foot">' +
+      '<button class="btn" data-action="done" data-id="' + q.id + '" aria-pressed="' + done + '">Rehearsed</button>' +
+      (q.custom ? '<button class="btn danger" data-action="delete" data-id="' + q.id + '" data-type="behavioral">Delete question</button>' : '') +
+      '</div></div></details>';
+  }
+  function behavioralPanel() {
+    var all = questions();
+    var shown = all.filter(function (q) { return bFilter === 'All' || q.theme === bFilter; });
+    var filters = ['All'].concat(THEMES).map(function (t) {
+      return '<button class="btn" data-action="filter" data-theme="' + t + '" aria-pressed="' + (t === bFilter) + '">' + t + '</button>';
+    }).join('');
+    return '<div class="panel-head"><p class="panel-lede">Say the short answer first, then add the story if they ask for more. Open Full answer for the STAR detail.</p>' +
+      '<p class="progress" id="b-progress"></p></div>' +
+      '<div class="filters" role="group" aria-label="Filter by theme" style="margin-bottom:14px">' + filters + '</div>' +
+      '<div class="stack">' +
+      (shown.length ? shown.map(questionCard).join('') : '<div class="empty-state">No questions in this theme yet.</div>') +
+      '</div>';
+  }
+  function refreshStatus() {
+    panel.querySelectorAll('[data-status]').forEach(function (el) {
+      var q = questions().filter(function (x) { return x.id === el.dataset.status; })[0];
+      if (!q) return;
+      var s = qStatus(q);
+      el.textContent = s.text;
+      el.className = 'status' + (s.done ? ' done' : '');
+    });
+    var pr = document.getElementById('b-progress');
+    if (pr) { var q = questions(); pr.textContent = doneCount(q) + ' of ' + q.length + ' rehearsed'; }
+  }
+
+  function renderPanel() {
+    stopTimer(true);
+    if (current === 'pitch') panel.innerHTML = pitchPanel();
+    else if (current === 'behavioral') panel.innerHTML = behavioralPanel();
+    else panel.innerHTML = projectPanel(current);
+    if (current === 'pitch') updatePitch();
+    if (current === 'behavioral') refreshStatus();
+  }
+
+  /* ---------- timer ---------- */
+  var timer = null, t0 = 0, elapsed = 0;
+  function stopTimer(reset) {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (reset) elapsed = 0;
+  }
+  function tick() {
+    elapsed = (Date.now() - t0) / 1000;
+    var ro = document.getElementById('timer-readout'); if (!ro) return;
+    ro.textContent = fmt(elapsed);
+    ro.className = 'readout' + (elapsed > Number(get('pitch:target', '60')) ? ' over' : '');
+  }
+
+  /* ---------- events ---------- */
+  var actions = {
+    done: function (b) {
+      var id = b.dataset.id; S.done[id] = !S.done[id]; save();
+      b.setAttribute('aria-pressed', String(!!S.done[id]));
+      if (current === 'behavioral') refreshStatus();
+      refreshTabs();
+    },
+    collapse: function (b) {
+      var body = b.closest('.card').querySelector('.card-body');
+      body.hidden = !body.hidden;
+      b.textContent = body.hidden ? 'Expand' : 'Collapse';
+      b.setAttribute('aria-expanded', String(!body.hidden));
+    },
+    filter: function (b) { bFilter = b.dataset.theme; renderPanel(); },
+    target: function (b) {
+      set('pitch:target', b.dataset.n);
+      panel.querySelectorAll('[data-action="target"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      updatePitch();
+    },
+    copy: function () {
+      var text = pitchText(), msg = document.getElementById('copy-msg');
+      if (!text) { msg.textContent = 'Nothing to copy yet.'; return; }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById('script'));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        msg.textContent = 'Selected. Press copy on your keyboard.';
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { msg.textContent = 'Copied.'; }, fallback);
+      } catch (e) { fallback(); }
+    },
+    'timer-toggle': function (b) {
+      if (timer) { clearInterval(timer); timer = null; b.textContent = 'Resume'; return; }
+      t0 = Date.now() - elapsed * 1000; timer = setInterval(tick, 200); b.textContent = 'Pause';
+    },
+    'timer-reset': function () {
+      stopTimer(true);
+      var ro = document.getElementById('timer-readout'), b = document.getElementById('timer-btn');
+      if (ro) { ro.textContent = '0:00'; ro.className = 'readout'; }
+      if (b) b.textContent = 'Start';
+    }
+  };
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]'); if (!b) return;
+    var fn = actions[b.dataset.action]; if (fn) fn(b);
+  });
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = 'interview-prep-theme';
+  var themeBtn = document.getElementById('theme-btn');
+  function effectiveTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function refreshThemeBtn() {
+    themeBtn.textContent = effectiveTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    refreshThemeBtn();
+  });
+  try {
+    var savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.setAttribute('data-theme', savedTheme);
+  } catch (e) {}
+  try {
+    new MutationObserver(refreshThemeBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshThemeBtn);
+  } catch (e) {}
+  refreshThemeBtn();
+
+  panel.setAttribute('aria-labelledby', 'tab-' + current);
+  renderTabs();
+  renderPanel();
+})();
+</script>
+
+</body>
+</html>
