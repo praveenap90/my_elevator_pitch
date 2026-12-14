@@ -573,15 +573,108 @@ Q: How does this relate to controls and compliance work?
 A: The reconciliation check (rebuild the installment from rate and term) is a control that could run automatically, and it caught the two inconsistent loans. The joint-application rule and the null-structure checks work the same way. That’s the same pattern as monitoring in a regulated environment.`
       }
     }, {
-      id: 'pp3', title: 'AI-Enabled Lending Report (SBA Loans)',
+      id: 'pp3', title: 'AI-Enabled Reporting (Power BI + LLM Narrative)',
       seed: {
-        summary: "I built an AI-enabled reporting prototype that adds a plain-English executive summary to a Power BI lending report. It uses 1.6M public SBA 7(a) loan records. A star-schema semantic model with about 30 DAX measures calculates every figure. Claude writes only the wording from those figures, and an automated check holds back any text with a number it can't match to the data. The project also handles real data problems: duplicates, cancelled loans, a missing month of data and immature charge-off rates. It uses Power BI, DAX, SQL, Python, DuckDB and the Claude API.",
-        cues: "1.6M SBA loans, star schema and about 30 DAX measures, Claude writes wording only, number check holds back mismatches, missing October 2025 data, true decline 16.7%",
-        situation: "Leaders scan dashboards for the headline, and a written summary saves them time. LLM-written summaries can misquote or invent numbers, which is a real problem in risk and regulated reporting. I wanted to show how to add AI to reporting without losing trust in the numbers. I used 1.64M public SBA loan approvals (FY2000 to FY2026) so I could show the full chain on realistic data.",
-        task: "Design and build a prototype with four requirements:\n- Every number in the summary must be traceable to a governed source.\n- The Power BI model must be clean and reusable.\n- Data problems must be surfaced to readers, not hidden.\n- The AI step must be auditable.",
-        action: "- Cleaned the data. I removed 1,810 duplicate rows and 200,652 cancelled loans, and dropped borrower names and addresses because no measure needed them.\n- Built the model. I designed a star schema with one fact table and six dimensions, a fiscal calendar that starts in October, and a second date relationship for disbursements.\n- Wrote the DAX. I wrote about 30 measures covering time intelligence, ranking and risk, plus row-level security by region.\n- Solved the missing month. The data had no October 2025 approvals, which made loan count look 24% lower than last year. I built like-for-like measures and a visible data-gap note, which put the true decline at 16.7%.\n- Separated calculation from wording. The model calculates the figures and passes only those to the LLM. The prompt sets guardrails: only provided numbers, no speculation on causes, and a fixed structure.\n- Added a number check. A script matches every figure in the generated text to the facts file and holds any mismatch for review. A deliberately planted wrong figure was caught in testing.",
-        result: "- The pipeline produces a summary that states its own caveat (11 months of data) and passes the number check.\n- FY2026 and FY2025 figures match independent calculations.\n- The model is specified and documented so another analyst can maintain it.",
-        stack: "Power BI, DAX, SQL, Python, DuckDB and the Claude API."
+        summary: `30-SECOND VERSION
+I built a Power BI report where an LLM writes the executive summary and an automated check confirms every number in it. The model calculates the figures, the LLM only writes the words, and any text with a number it cannot match to the data is held back. I used 1.6M public SBA loan records, so I could show the full chain: data cleaning, a star-schema semantic model, DAX measures, row-level security and a governed AI summary.
+
+60-SECOND VERSION (about 150 words)
+I wanted to see if AI could write the executive summary on a dashboard without anyone having to trust it blindly. So I built a Power BI lending report with an AI-written summary on top, using 1.6M public SBA loan records.
+The key idea is that the AI never does the math. A star-schema model in Power BI calculates every figure, and the LLM only writes the words from those figures. Then a check matches every number in the text back to the data and holds anything it can't verify.
+The part I'm proudest of is a data problem I found. October 2025 was missing, so loan count looked 24% down. Like for like it was 16.7% down. I built measures and a visible note so the summary wouldn't mislead.
+I'd use the same pattern for risk reporting, where trusting the numbers matters most.`,
+        cues: `1.64M records, 350,591 loans in the model, FY2026 $29.5B across 48,520 loans, like-for-like loans down 16.7% and dollars down 0.8%, 1,810 duplicates and 200,652 cancelled loans removed, about 30 DAX measures`,
+        situation: `Executives scan dashboards for the headline, and a written summary helps, but LLM text can misquote or invent numbers, which is unacceptable in risk reporting. The data is public SBA 7(a) loan data: 1.64M approvals from FY2000 to FY2026, as of 2026-09-30. The model uses FY2020 to FY2026, 350,591 loans, and leaves out borrower names and addresses.`,
+        task: `Build a Power BI lending report where an LLM writes the "what changed" summary and an automated check confirms every figure in it matches the source data. My approach is compute first, narrate second: the model calculates every figure, the LLM only writes the wording, and a checker holds back any text it cannot verify.`,
+        action: `Architecture
+- Python and DuckDB turn the raw files into the star schema. The semantic model calculates every figure, the facts file carries only those figures to the LLM, and a number check decides whether the text reaches the report.
+
+Data model
+- Star schema: one fact table (one row per approved loan) and six dimensions (date, state, lender, industry, program, status), each joined on a single key. Dimensions filter in one direction, with no many-to-many joins, so every number has one clear path to the data.
+- Two date relationships: approval date is active. First disbursement date is inactive, and a measure switches it on with USERELATIONSHIP.
+- No orphan rows: missing states and industries map to explicit "Unknown" members, and every fact row matches a row in every dimension.
+- Fiscal calendar starting in October, marked as a date table so time intelligence works.
+- Borrower names, street addresses and location IDs are not loaded, because no measure needs them.
+- The narrative table is disconnected on purpose, so date slicers do not filter the latest summary. A measure picks the newest row that passed the check.
+
+DAX measures
+- About 30 measures in six display folders: base, time intelligence, like-for-like, ranking and movers, risk and data quality, AI narrative.
+- The hardest one is like-for-like. It captures which months have data in the period being viewed, then compares only those months in the prior year:
+
+Gross Approval PY LFL =
+VAR MonthsWithDataNow =
+    CALCULATETABLE ( VALUES ( dim_date[month_number] ), dim_date[month_has_approvals] = 1 )
+RETURN
+    CALCULATE (
+        [Gross Approval],
+        SAMEPERIODLASTYEAR ( dim_date[date] ),
+        dim_date[month_number] IN MonthsWithDataNow
+    )
+
+- Data Gap Note shows a visible caveat whenever a period has fewer months of data than the calendar says. The charge-off measure returns blank for recent fiscal years on purpose, because loans approved in the last three years have had little time to default.
+
+Semantic model practices
+- One definition per metric: every measure lives in a single measures table, grouped in display folders, each with a description that shows as a tooltip.
+- Tidy for report authors: key and helper columns hidden, month names sorted by month number, hierarchies for fiscal calendar, geography and industry.
+- Row-level security: one static role (West region) and one dynamic role that reads a user-to-region table through USERPRINCIPALNAME. I test each role with View as before publishing.
+- Validation: before building any visual, I compare FY2026 and FY2025 figures, the like-for-like figures and one monthly figure with results computed separately in SQL and Python.
+- Performance: a narrow star schema with integer keys handles the 350K-row model easily. For the full 1.44M-row history, the plan is an aggregation table or incremental refresh, checked with Performance Analyzer and DAX Studio.
+- Documented: a model specification lists every table, relationship, setting and security rule, so another analyst can maintain it.
+
+AI narrative layer and number check
+- The LLM receives a small facts file of already-calculated figures and a prompt with fixed rules. It never sees row-level data and never does arithmetic.
+- Guardrails: use only numbers that appear in the facts file; use the like-for-like block for year-over-year claims and state any data gap in one clause; name at most three movers and say what moved, not why; fixed structure of 90 to 130 words (headline, caveat, latest month, movers, one thing to watch).
+- Number check: after generation, a script pulls every number out of the text and matches each one to the facts file, allowing for rounding and for unit changes such as millions to billions. Text with an unmatched number is held for review instead of published.
+- In the report, the newest summary that passed the check appears in a card through the Latest Narrative measure, labelled as AI-generated with its run date.
+
+Data quality decisions
+- 1,810 exact duplicate rows across the files: removed before loading, because they inflate loan counts and dollars.
+- 200,652 cancelled loans: excluded from the fact table, because they never disbursed.
+- No approvals dated October 2025: FY2026 loan count looks 24% below FY2025 instead of 16.7%. Handled with a month flag in the date table, like-for-like measures and a visible data-gap note.
+- Recent loans have little time to default: charge-off rate is shown only for fiscal years at least three years old.`,
+        result: `- Status: the data pipeline, narrative generator and number check are working and tested. The Power BI model is fully specified, with its data and DAX ready.
+- The summary states its own caveat (11 months of data) and passes the number check. In testing, a deliberately planted wrong figure ($31.2B) was caught, and the clean summary passed.
+- FY2026 and FY2025 loan counts and dollar totals match a separate summary pipeline, and the FY2026 figures also match a plain-Python recount of the raw file.
+- Key figures: FY2026 $29.5B across 48,520 loans; like-for-like loans down 16.7% and dollars down 0.8%.
+
+Sample output (FY2026 as of 2026-09-30, written by Claude from the facts file):
+FY2026 closed with 48,520 SBA 7(a) loans and $29.5B in gross approvals. The file has no approvals dated 2025-10, so FY2026 covers 11 months; against the same months of FY2025, dollar volume is roughly flat (-0.8%, $29.5B vs $29.7B) while loan count fell 16.7% (48,520 vs 58,220). Loans are fewer but larger: the average rose to $606,977 from $500,598. September 2026 came in at $5.1B across 6,117 loans, up from $3.9B in September 2025. The largest movers were hotels and motels (+26.6%, +$467.2M), the 7(a) General program (-28.2%, -$578.6M) and Huntington National Bank (-38.6%). Watch the shift away from smaller-loan volume.`,
+        tie: `The same pattern works for key risk indicators, control exceptions or complaint trends: governed metrics, a plain-English summary for executives, and a check that holds anything unverifiable. A next step is to apply it to an internal risk metric set, such as exception counts and ageing, with the same number check.`,
+        stack: `Power BI, DAX, SQL, Python, DuckDB and the Claude API.`,
+        limits: `- That the Power BI report is finished. The pipeline, narrative generator and number check are tested and the model is specified, but the report is not built in Power BI Desktop yet.
+- That the sample summary is a live API result. It was written by Claude from the facts file.
+- That the number check proves a figure is attached to the right item or direction. It confirms a number exists in the facts, so I read the first weeks of output before trusting it unattended.`,
+        followups: `TWO-MINUTE WALKTHROUGH
+1. Problem. Leaders scan dashboards for the headline. A written summary helps, but LLMs can misquote numbers, which is unacceptable in risk reporting.
+2. Design. Compute first, narrate second. SQL and DAX produce the figures, a small facts file goes to the LLM, and a checker verifies the output.
+3. Model. One fact table, six dimensions, a fiscal calendar, and a second date relationship for disbursement dates. Security by region.
+4. A real data problem. The source had no October 2025 approvals. A plain year-over-year comparison showed loan count down 24%. Like for like it was down 16.7%. I built like-for-like measures and a visible data-gap note so the summary would not mislead.
+5. Result. A summary that states the caveat itself and passes the number check.
+
+LIKELY QUESTIONS
+Q: How do you know the AI summary is right?
+A: The LLM never calculates. Every figure comes from the model, and a script matches each number in the text to the facts file. A mismatch holds the text for review. It does not check direction or attachment, so I read early output before trusting it unattended.
+
+Q: Why not use Power BI's built-in Copilot summary?
+A: It is quicker to set up, but it needs the right capacity and gives me less control over wording and checks. My version is auditable, which matters for risk and regulated reporting. In production I would evaluate both.
+
+Q: Why a star schema?
+A: It gives one clear filter path per number, fast queries and simple DAX. Dimensions filter the fact table in one direction, with no many-to-many joins.
+
+Q: What was the hardest DAX?
+A: The like-for-like measure: it captures which months have data in the period being viewed, then compares only those months in the prior year.
+
+Q: How would you scale it?
+A: Aggregation tables or incremental refresh for the full 1.44M-row history, checked with Performance Analyzer and DAX Studio.
+
+Q: How does this apply to enterprise risk?
+A: The same pattern works for key risk indicators, control exceptions or complaint trends: governed metrics, a plain-English summary for executives, and a check that holds anything unverifiable.
+
+Q: What would you do differently?
+A: Read the facts from the published semantic model through the query API instead of files, schedule it after each refresh, and add a human review step for high-stakes reports.
+
+IF THEY ASK ABOUT GAPS
+I am strongest in SQL, Python and Snowflake, and I have used Power BI in earlier roles. This project is where I deepened data modeling, DAX and semantic model design. For PostgreSQL, my SQL transfers directly, and I can show a short practice project if useful.`
       }
     }],
     work: [{
@@ -654,7 +747,7 @@ A: The reconciliation check (rebuild the installment from rate and term) is a co
       head: 2,
       lede: 'One card per project. Keep each answer short enough to say in under two minutes.',
       fields: [
-        ['summary', '30-second version', 'Say this first: what it is, the result, one number.'],
+        ['summary', 'Spoken versions', 'Say this first: a 30-second version, and a 60-second version where you have one.'],
         ['cues', 'Cue words', 'Four or five keywords to say it from memory.'],
         ['situation', 'Situation', 'Why you built it: the problem or curiosity behind it.', 'S'],
         ['task', 'Task', 'What you set out to find or build.', 'T'],
