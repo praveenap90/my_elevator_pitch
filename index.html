@@ -787,6 +787,18 @@ I am strongest in SQL, Python and Snowflake, and I have used Power BI in earlier
     ['close', 'Why this role', 'How you work with others, and why this role and team.']
   ];
   var PITCH_FULL = {};
+  var ROLE_PITCHES = [{
+    id: 'adyen', title: 'Adyen: Senior Optimization Data Analyst (Chicago)',
+    text: `I'm Praveena Pusuluri, working as a Principal Associate at Capital One, with six-plus years building automated reporting and data pipelines in financial services. Today I'm in Payments Analytics at Capital One, where I own an end-to-end Snowflake ETL architecture processing more than 7.7 million records and a governed Tableau reporting layer on top of it. Before that, at Discover, I worked in internal audit analytics and on the second-line CRM analytics team, which gave me a strong foundation in analyzing risk related processes. I built Snowflake and Python datasets for risk scoring and analyzing anomalies, and automating pipelines with Airflow, which cut manual refresh effort by 50%. What connects all of it is turning large, messy data into reliable pipelines and clear recommendations for senior stakeholders. I'm excited about this role because it applies that to merchant payment performance, where small improvements create real value at scale.`
+  }];
+  function rolePitches() {
+    return '<h2 class="panel-lede" style="margin-top:28px">Role-specific pitches</h2>' +
+      '<p class="panel-lede">Tailored versions for one role. They are not part of the read-aloud script above.</p>' +
+      '<div class="stack">' + ROLE_PITCHES.map(function (r) {
+        return '<details class="card more" open><summary>' + esc(r.title) + ' (' + wc(r.text) + ' words, about ' + Math.round(wc(r.text) / PACE * 60) + ' sec)</summary>' +
+          '<div class="field"><div class="text">' + esc(r.text) + '</div></div></details>';
+      }).join('') + '</div>';
+  }
   var PITCH_SEED = {
     intro: "I'm Praveena Pusuluri, a Principal Associate in Payments Analytics at Capital One, with six-plus years building automated reporting and data pipelines in financial services.",
     start: "I started my journey in audit analytics and later in CRM analytics. That gave me a strong foundation in analyzing and improving risk-related processes. Along the way I picked up Snowflake, Python, Airflow, Tableau, and GitHub, and I got comfortable adapting quickly to new tools and data environments.",
@@ -925,7 +937,7 @@ I am strongest in SQL, Python and Snowflake, and I have used Power BI in earlier
       '<div class="timer"><span class="label">Practice timer</span><span class="readout" id="timer-readout">0:00</span>' +
       '<button class="btn primary" id="timer-btn" data-action="timer-toggle">Start</button>' +
       '<button class="btn" data-action="timer-reset">Reset</button></div>' +
-      '</aside></div>';
+      '</aside></div>' + rolePitches();
   }
   function updatePitch() {
     var text = pitchText(), w = wc(text);
